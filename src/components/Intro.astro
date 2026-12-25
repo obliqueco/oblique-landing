@@ -142,7 +142,27 @@
   .lens {
     width: min(78vw, 112vh);
     aspect-ratio: 1.95;
-    rotate: -29deg;
+    --angle: -29deg;
+    rotate: var(--angle);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lens {
+      animation: reveal-glass 1.8s cubic-bezier(.22,.68,.2,1) backwards;
+    }
+  }
+
+  @keyframes reveal-glass {
+    from {
+      opacity: 0;
+      rotate: calc(var(--angle) - 9deg);
+      scale: .88 .46;
+    }
+    to {
+      opacity: 1;
+      rotate: var(--angle);
+      scale: 1;
+    }
   }
 
   canvas {
@@ -205,7 +225,7 @@
   @media (orientation: portrait) {
     .lens {
       width: min(119vw, 80vh);
-      rotate: -58deg;
+      --angle: -58deg;
     }
   }
 
