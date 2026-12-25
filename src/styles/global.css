@@ -1,13 +1,13 @@
-@import "allo-font";
+@import "@fontsource-variable/instrument-sans";
 
 :root {
   color-scheme: dark;
   --background: #101010;
   --foreground: #aaa;
   --foreground-strong: #fff;
-  --body-font: "Allo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --body-font: "Instrument Sans Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --body-size: 0.8125rem;
-  --tracking: -0.025em;
+  --tracking: -0.01em;
   --page-inset: 1.5rem;
   --link-padding: 0.5rem;
 }
