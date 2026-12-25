@@ -44,6 +44,7 @@
   if (grain) setupGrain(grain);
 
   const lens = document.querySelector<HTMLElement>(".lens");
+  const wordmark = document.querySelector<HTMLElement>(".wordmark");
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   const tilt = { x: 0, y: 0 };
   const canvas = lens?.querySelector("canvas");
@@ -80,6 +81,7 @@
       }
 
       const { x, y } = tilt;
+      wordmark?.style.setProperty("--catch-offset", `${y * 40 - x * 95}%`);
       lens.style.setProperty("--tilt", `${x * 5 - y * 3}deg`);
       lens.style.transform = `translate(${x * 10}%, ${y * 14}%) rotate(${x * 18}deg) scaleY(${1 + y * 0.3})`;
     };
@@ -217,6 +219,37 @@
   .wordmark {
     margin: 0;
     font: inherit;
-    letter-spacing: var(--tracking);
+    --catch-offset: 0%;
+    letter-spacing: calc(var(--tracking) - 0.01em);
+  }
+
+  @supports (background-clip: text) {
+    @media (forced-colors: none) {
+      .wordmark {
+        background: linear-gradient(115deg,
+          var(--foreground) 28%, #bcc3ce 42%, #f6f6f2 50%,
+          #c7cbd1 57%, var(--foreground) 72%) 50% 50% / 200% 100% no-repeat;
+        background-clip: text;
+        color: transparent;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wordmark {
+      animation: focus-in 1.25s cubic-bezier(.22,.61,.36,1),
+        catch-light 12s ease-in-out -6s infinite alternate;
+    }
+  }
+
+  @keyframes focus-in {
+    from { opacity: 0.15; filter: blur(5px); }
+    to { opacity: 1; filter: blur(0); }
+  }
+
+  /* Half a cycle of the shader’s slow studio light sweep. */
+  @keyframes catch-light {
+    from { background-position-x: calc(80% + var(--catch-offset)); }
+    to { background-position-x: calc(20% + var(--catch-offset)); }
   }
 </style>
