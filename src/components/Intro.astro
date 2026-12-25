@@ -1,0 +1,29 @@
+<header class="intro">
+  <div class="effects" aria-hidden="true"></div>
+  <h1 class="wordmark">Oblique Co.</h1>
+</header>
+
+<style>
+  .intro {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .effects {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .wordmark {
+    margin: 0;
+    font: inherit;
+    letter-spacing: var(--tracking);
+  }
+</style>

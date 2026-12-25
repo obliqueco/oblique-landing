@@ -1,0 +1,14 @@
+{
+  "name": "oblique-landing",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "type": "module",
+  "dependencies": {
+    "astro": "^7.5.3"
+  },
+  "private": true
+}
