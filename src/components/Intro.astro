@@ -4,17 +4,42 @@
       <div class="rim"></div>
       <div class="reflection"></div>
     </div>
-    <svg width="100%" height="100%">
-      <filter id="grain">
-        <feTurbulence type="fractalNoise" baseFrequency="1.05" stitchTiles="stitch" />
-      </filter>
-      <rect width="100%" height="100%" filter="url(#grain)" />
-    </svg>
   </div>
   <h1 class="wordmark">Oblique Co.</h1>
 </header>
 
+<div class="grain" aria-hidden="true"></div>
+
 <script>
+  function setupGrain(layer: HTMLElement) {
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = 256;
+    const context = tile.getContext("2d");
+    if (!context) return;
+
+    const noise = context.createImageData(tile.width, tile.height);
+    for (let i = 0; i < noise.data.length; i += 4) {
+      const shade = Math.random() * 255;
+      noise.data[i] = noise.data[i + 1] = noise.data[i + 2] = shade;
+      noise.data[i + 3] = 255;
+    }
+    context.putImageData(noise, 0, 0);
+    layer.style.backgroundImage = `url(${tile.toDataURL()})`;
+
+    // Browser zoom changes the pixel ratio, pinch zoom changes the viewport scale.
+    function sizeTile() {
+      const scale = window.devicePixelRatio * (window.visualViewport?.scale ?? 1);
+      layer.style.backgroundSize = `${tile.width / scale}px`;
+    }
+
+    sizeTile();
+    window.addEventListener("resize", sizeTile);
+    window.visualViewport?.addEventListener("resize", sizeTile);
+  }
+
+  const grain = document.querySelector<HTMLElement>(".grain");
+  if (grain) setupGrain(grain);
+
   const lens = document.querySelector<HTMLElement>(".lens");
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 
@@ -51,9 +76,12 @@
     place-items: center;
   }
 
-  svg {
-    position: absolute;
-    opacity: 0.09;
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    image-rendering: pixelated;
+    opacity: 0.045;
   }
 
   .lens {
