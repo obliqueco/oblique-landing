@@ -1,14 +1,14 @@
 ---
 const links = [
-  { label: "Elaris", href: "https://www.elarisbrowser.com/" },
+  { label: "elarisbrowser.com", href: "https://www.elarisbrowser.com/" },
   { label: "GitHub", href: "https://github.com/obliqueco" },
 ];
 ---
 <footer class="footer">
-  <p class="summary">Open-source software, and a browser called Elaris.</p>
+  <p class="summary">We make Elaris, an independent, open-source browser.</p>
   <nav class="links" aria-label="Oblique Co. links">
     {links.map(({ label, href }) => (
-      <a href={href}>{label}<span aria-hidden="true"> ↗</span></a>
+      <a href={href}>{label}</a>
     ))}
   </nav>
 </footer>
@@ -23,12 +23,14 @@ const links = [
     gap: 0 var(--page-inset);
     padding: calc(var(--page-inset) - var(--link-padding)) var(--page-inset);
     padding-bottom: max(calc(var(--page-inset) - var(--link-padding)), env(safe-area-inset-bottom));
+    color: var(--foreground-muted);
     letter-spacing: var(--tracking);
   }
 
   .summary {
     margin: 0;
     padding-block: var(--link-padding);
+    text-wrap: balance;
   }
 
   .links {
@@ -40,6 +42,7 @@ const links = [
     padding-block: var(--link-padding);
     color: inherit;
     text-decoration: none;
+    transition: color 150ms ease-out;
   }
 
   a:focus-visible {
@@ -49,7 +52,7 @@ const links = [
 
   @media (hover: hover) {
     a:hover {
-      color: var(--foreground-strong);
+      color: var(--foreground);
     }
   }
 </style>

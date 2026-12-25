@@ -4,7 +4,7 @@
   color-scheme: dark;
   --background: #101010;
   --foreground: #aaa;
-  --foreground-strong: #fff;
+  --foreground-muted: #808080;
   --body-font: "Instrument Sans Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --body-size: 0.8125rem;
   --tracking: -0.01em;
