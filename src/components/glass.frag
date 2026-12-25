@@ -5,6 +5,9 @@ out vec4 color;
 uniform float time;
 uniform float reveal;
 uniform vec2 tilt;
+uniform vec3 keyLight;
+uniform vec3 fillLight;
+uniform float lightAngle;
 
 // Studio lights in direction space, with a bright strip inside a broad diffuser.
 float panel(vec3 ray, vec3 axis, float width) {
@@ -20,11 +23,11 @@ float panel(vec3 ray, vec3 axis, float width) {
 }
 
 vec3 studio(vec3 ray) {
-  float angle = .12 * sin(time * .26) + tilt.x * .45;
+  float angle = lightAngle + .12 * sin(time * .26) + tilt.x * .45;
   ray.xy = mat2(cos(angle),sin(angle),-sin(angle),cos(angle)) * ray.xy;
   ray.yz = mat2(cos(tilt.y*.5),sin(tilt.y*.5),-sin(tilt.y*.5),cos(tilt.y*.5)) * ray.yz;
-  return vec3(1.,.88,.75) * panel(ray, normalize(vec3(.95,.63,-.25)), .84)
-    + vec3(.64,.79,1.) * panel(ray, normalize(vec3(-.66,-.87,-.51)), 1.1);
+  return keyLight * panel(ray, normalize(vec3(.95,.63,-.25)), .84)
+    + fillLight * panel(ray, normalize(vec3(-.66,-.87,-.51)), 1.1);
 }
 
 float fresnel(float cosine) {
@@ -82,7 +85,7 @@ vec3 illuminate(vec3 glass, vec2 p, float d, float pixel) {
   float bloom = exp(-abs(d) * 26.);
   float spark = exp(-gap * gap * 390.);
   float trail = exp(-abs(gap) * 7.) * smoothstep(-.06, .01, gap);
-  vec3 tint = mix(vec3(.54,.74,1.), vec3(1.,.8,.57), .5 + .5 * side);
+  vec3 tint = mix(fillLight, keyLight, .5 + .5 * side);
   float fade = smoothstep(0., .12, reveal) * (1. - smoothstep(.72,1.,reveal));
   return glass + fade * (tint * trail * (.64 * line + .13 * bloom)
     + spark * (.56 * line + .26 * bloom));

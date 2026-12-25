@@ -1,3 +1,4 @@
+import { startCSS, watchLighting } from "./lighting";
 import fragment from "./glass.frag?raw";
 
 const performanceBudget = {
@@ -46,6 +47,9 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   }
 
   gl.useProgram(program);
+  const keyLight = gl.getUniformLocation(program, "keyLight");
+  const fillLight = gl.getUniformLocation(program, "fillLight");
+  const lightAngle = gl.getUniformLocation(program, "lightAngle");
   const time = gl.getUniformLocation(program, "time");
   const tilt = gl.getUniformLocation(program, "tilt");
   const reveal = gl.getUniformLocation(program, "reveal");
@@ -89,7 +93,7 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   const switchToCSS = async () => {
     events.abort();
     cancelAnimationFrame(frame);
-    lens.dataset.renderer = "css";
+    startCSS(lens);
     if (motion.matches && !gl.isContextLost()) {
       // Keep the last composited frame while the matching CSS silhouette takes over.
       const timing = { duration: 1200, easing: "ease-in-out" };
@@ -178,6 +182,12 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   canvas.addEventListener("webglcontextlost", switchToCSS, options);
   canvas.hidden = false;
   lens.dataset.renderer = "webgl";
+  watchLighting((light) => {
+    gl.uniform3fv(keyLight, light.key);
+    gl.uniform3fv(fillLight, light.fill);
+    gl.uniform1f(lightAngle, light.angle);
+    if (!motion.matches) draw(performance.now());
+  }, events.signal);
   resize();
   return true;
 }

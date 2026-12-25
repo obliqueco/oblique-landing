@@ -14,6 +14,7 @@
 <div class="grain" aria-hidden="true"></div>
 
 <script>
+  import { startCSS } from "./lighting";
   import { startGlass } from "./glass";
 
   function setupGrain(layer: HTMLElement) {
@@ -52,7 +53,7 @@
   if (lens && canvas) {
     const useCSS = new URLSearchParams(location.search).get("lens") === "css";
     if (useCSS || !startGlass(canvas, motion, tilt)) {
-      lens.dataset.renderer = "css";
+      startCSS(lens);
     }
   }
 
@@ -196,11 +197,13 @@
   }
 
   .rim, .reflection {
+    --tint: var(--glass-tint, 135 157 213);
+    opacity: var(--glass-brightness, 1);
     position: absolute;
     inset: -18%;
     background: radial-gradient(ellipse closest-side,
-      transparent 40%, #39466d18 56%, #879dd540 67%,
-      #b5caff68 71%, #edf4ffc0 73%, #fff 73.32%,
+      transparent 40%, #39466d18 56%, rgb(var(--tint) / .25) 67%,
+      rgb(var(--tint) / .44) 71%, #edf4ffc0 73%, #fff 73.32%,
       #ffe7bf 73.48%, #ffac7380 73.72%, #d4694530 74.4%,
       #657aff12 77%, transparent 86%);
     mask-image: conic-gradient(from 12deg,
@@ -226,8 +229,8 @@
     rotate: calc(6deg + var(--tilt, 0deg));
     scale: .99 .92;
     background: radial-gradient(ellipse closest-side,
-      transparent 58%, #3558ff22 68%, #679aff88 71%,
-      #a0cdff 72.25%, #fff 72.5%, #f7ba8577 72.9%,
+      transparent 58%, rgb(var(--tint) / .13) 68%, rgb(var(--tint) / .53) 71%,
+      rgb(var(--tint)) 72.25%, #fff 72.5%, #f7ba8577 72.9%,
       #d2936926 76%, transparent 84%);
     mask-image: conic-gradient(from 16deg,
       transparent, #0009 9%, transparent 23%,
