@@ -1,0 +1,55 @@
+---
+const links = [
+  { label: "Elaris", href: "https://www.elarisbrowser.com/" },
+  { label: "GitHub", href: "https://github.com/obliqueco" },
+];
+---
+<footer class="footer">
+  <p class="summary">Open-source software, and a browser called Elaris.</p>
+  <nav class="links" aria-label="Oblique Co. links">
+    {links.map(({ label, href }) => (
+      <a href={href}>{label}<span aria-hidden="true"> ↗</span></a>
+    ))}
+  </nav>
+</footer>
+
+<style>
+  .footer {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--page-inset);
+    padding: calc(var(--page-inset) - var(--link-padding)) var(--page-inset);
+    padding-bottom: max(calc(var(--page-inset) - var(--link-padding)), env(safe-area-inset-bottom));
+    letter-spacing: var(--tracking);
+  }
+
+  .summary {
+    margin: 0;
+    padding-block: var(--link-padding);
+  }
+
+  .links {
+    display: flex;
+    gap: var(--page-inset);
+  }
+
+  a {
+    padding-block: var(--link-padding);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 0.25rem;
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      color: var(--foreground-strong);
+    }
+  }
+</style>

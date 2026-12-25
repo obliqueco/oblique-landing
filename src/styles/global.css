@@ -4,12 +4,16 @@
   color-scheme: dark;
   --background: #101010;
   --foreground: #aaa;
+  --foreground-strong: #fff;
   --body-font: "Allo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --body-size: 0.8125rem;
   --tracking: -0.025em;
+  --page-inset: 1.5rem;
+  --link-padding: 0.5rem;
 }
 
 body {
+  position: relative;
   margin: 0;
   background: var(--background);
   color: var(--foreground);
