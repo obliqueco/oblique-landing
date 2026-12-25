@@ -1,5 +1,6 @@
 ---
 const links = [
+  { label: "hello@obliqueco.com", href: "mailto:hello@obliqueco.com" },
   { label: "elarisbrowser.com", href: "https://www.elarisbrowser.com/" },
   { label: "GitHub", href: "https://github.com/obliqueco" },
 ];
@@ -33,7 +34,8 @@ const links = [
 
   .links {
     display: flex;
-    gap: var(--page-inset);
+    flex-wrap: wrap;
+    gap: 0 var(--page-inset);
   }
 
   a {
