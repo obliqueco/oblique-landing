@@ -52,10 +52,14 @@ vec3 traceGlass(vec2 p) {
     hit += stepDir * distanceToExit;
     normal = -normalize(hit * scale);
     vec3 outgoing = refract(ray,normal,1.51);
-    float f = fresnel(-dot(outgoing,normal));
+    // Ease into total internal reflection to avoid abrupt changes at grazing angles.
+    float exitCos = -dot(outgoing,normal);
+    float f = mix(1., fresnel(exitCos), smoothstep(0., .35, exitCos));
     throughput *= exp(-distanceToExit * vec3(.12,.07,.04));
     if (f < 1.) light += throughput * (1.-f) * studio(outgoing);
     throughput *= f;
+    // The last bounce collapses into subpixel glints at the silhouette.
+    if (i == 1) throughput *= smoothstep(.027, .065, d);
     ray = reflect(ray,normal);
   }
   light *= 5.;
