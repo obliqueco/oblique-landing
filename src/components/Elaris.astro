@@ -1,0 +1,117 @@
+---
+import { Image } from "astro:assets";
+import browser from "../assets/elaris/browser.png";
+import logo from "../assets/elaris/logo.svg?url";
+---
+<section class="elaris" id="elaris" aria-labelledby="elaris-title">
+  <div class="copy">
+    <div>
+      <h2 class="name" id="elaris-title">
+        <img src={logo} alt="" width="28" height="28">
+        Elaris
+      </h2>
+      <p>An independent, open-source browser for macOS and Linux.</p>
+    </div>
+    <a href="https://www.elarisbrowser.com/">Explore Elaris <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <Image
+    class="window"
+    src={browser}
+    alt="Elaris showing Unsplash, with vertical tabs and pinned sites in the sidebar."
+    widths={[720, 1100, 1600, browser.width]}
+    sizes="(max-aspect-ratio: 1/1) 150vw, min(94vw, 135vh)"
+    quality={85}
+  />
+</section>
+
+<style>
+  .elaris {
+    --accent: #b9d7fd;
+    --accent-hover: #76b4fb;
+    --content: min(100%, 135vh);
+    display: grid;
+    grid-template-columns: minmax(0, var(--content));
+    justify-content: center;
+    gap: clamp(1.5rem, 4vh, 2.5rem);
+    padding: clamp(4rem, 12vh, 8rem) var(--page-inset);
+    overflow: clip;
+    letter-spacing: var(--tracking);
+  }
+
+  .copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: .5rem 2rem;
+    font-size: .9375rem;
+  }
+
+  .name {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    margin: 0 0 .5rem;
+    color: var(--foreground-strong);
+    font-size: var(--wordmark-size);
+    font-weight: 400;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  a {
+    padding-block: var(--link-padding);
+    margin-block: calc(var(--link-padding) * -1);
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 150ms ease-out;
+  }
+
+  a span { margin-left: .2em; }
+
+  a:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: .25rem;
+  }
+
+  @media (hover: hover) {
+    a:hover { color: var(--accent-hover); }
+  }
+
+  .window {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    /* Matches the corners of the captured window at every size. */
+    border-radius: 1.7% / 2.4%;
+  }
+
+  /* Keep the interface legible on phones by running the window off the edge. */
+  @media (max-aspect-ratio: 1/1) {
+    .window { width: 160%; }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .copy:not(:focus-within), .window {
+        /* The variable stops the CSS minifier folding the timeline into the shorthand. */
+        --timeline: view();
+        animation: rise linear both;
+        animation-timeline: var(--timeline);
+        animation-range: entry 0% entry 100%;
+      }
+
+      .window { animation-range: entry 0% entry 50%; }
+    }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(2rem); }
+    to { opacity: 1; transform: none; }
+  }
+</style>

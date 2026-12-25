@@ -4,6 +4,7 @@
   color-scheme: dark;
   --background: #101010;
   --foreground: #aaa;
+  --foreground-strong: #e8e8e8;
   --foreground-muted: #929292;
   --body-font: "Instrument Sans Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --body-size: 0.8125rem;
@@ -13,7 +14,12 @@
   --link-padding: 0.5rem;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
 body {
+  isolation: isolate;
   position: relative;
   margin: 0;
   background: var(--background);

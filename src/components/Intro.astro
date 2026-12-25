@@ -9,6 +9,7 @@
     </div>
   </div>
   <h1 class="wordmark">Oblique</h1>
+  <a class="next" href="#elaris">Elaris <span aria-hidden="true">↓</span></a>
 </header>
 
 <div class="grain" aria-hidden="true"></div>
@@ -135,6 +136,26 @@
     grid-template-columns: minmax(0, 1fr);
     display: grid;
     place-items: center;
+  }
+
+  .next {
+    position: absolute;
+    bottom: max(calc(var(--page-inset) - var(--link-padding)), env(safe-area-inset-bottom));
+    padding: var(--link-padding);
+    color: var(--foreground-muted);
+    letter-spacing: var(--tracking);
+    text-decoration: none;
+    transition: color 150ms ease-out;
+  }
+
+  .next span { margin-left: .2em; }
+
+  .next:focus-visible {
+    outline: 1px solid currentColor;
+  }
+
+  @media (hover: hover) {
+    .next:hover { color: var(--foreground); }
   }
 
   .grain {
