@@ -46,7 +46,7 @@
   const lens = document.querySelector<HTMLElement>(".lens");
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   const canvas = lens?.querySelector("canvas");
-  if (canvas && new URLSearchParams(location.search).get("lens") !== "css") {
+  if (canvas && new URLSearchParams(location.search).get("lens") === "webgl") {
     startGlass(canvas, motion);
   }
 
