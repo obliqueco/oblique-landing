@@ -1,6 +1,6 @@
 import fragment from "./glass.frag?raw";
 
-export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList) {
+export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, pointer: { x: number; y: number }) {
   const gl = canvas.getContext("webgl2", {
     antialias: false,
     depth: false,
@@ -37,16 +37,10 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList) {
   const time = gl.getUniformLocation(program, "time");
   const tilt = gl.getUniformLocation(program, "tilt");
   let frame = 0;
-  let previous = 0;
-  let x = 0, y = 0, targetX = 0, targetY = 0;
 
   const draw = (now: number) => {
-    const ease = 1 - Math.exp(-(now - previous) / 350);
-    previous = now;
-    x += (targetX - x) * ease;
-    y += (targetY - y) * ease;
     gl.uniform1f(time, motion.matches ? now / 1000 : 0);
-    gl.uniform2f(tilt, motion.matches ? x : 0, motion.matches ? y : 0);
+    gl.uniform2f(tilt, motion.matches ? pointer.x : 0, motion.matches ? pointer.y : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (motion.matches) frame = requestAnimationFrame(draw);
   };
@@ -62,14 +56,6 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList) {
 
   const events = new AbortController();
   const options = { signal: events.signal };
-  document.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "touch" || !motion.matches) return;
-    targetX = event.clientX / innerWidth - 0.5;
-    targetY = event.clientY / innerHeight - 0.5;
-  }, options);
-  document.documentElement.addEventListener("pointerleave", () => {
-    targetX = targetY = 0;
-  }, options);
   motion.addEventListener("change", resize, options);
   window.addEventListener("resize", resize, options);
   canvas.addEventListener("webglcontextlost", (event) => {
@@ -77,7 +63,7 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList) {
     cancelAnimationFrame(frame);
     events.abort();
     canvas.hidden = true;
-    canvas.addEventListener("webglcontextrestored", () => startGlass(canvas, motion), { once: true });
+    canvas.addEventListener("webglcontextrestored", () => startGlass(canvas, motion, pointer), { once: true });
   }, options);
   canvas.hidden = false;
   resize();
