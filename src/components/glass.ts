@@ -1,15 +1,22 @@
 import fragment from "./glass.frag?raw";
 
+const performanceBudget = {
+  minFps: 27,
+  windowMs: 1500,
+  slowWindows: 2,
+  reducedScale: 0.65,
+};
+
 export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, pointer: { x: number; y: number }) {
   const gl = canvas.getContext("webgl2", {
     antialias: false,
     depth: false,
     premultipliedAlpha: true,
   });
-  if (!gl) return;
+  if (!gl) return false;
 
   const program = gl.createProgram();
-  if (!program) return;
+  if (!program) return false;
   const vertex = `#version 300 es
     out vec2 uv;
     void main() {
@@ -20,7 +27,10 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
 
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const shader = gl.createShader(type);
-    if (!shader) return;
+    if (!shader) {
+      gl.deleteProgram(program);
+      return false;
+    }
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     gl.attachShader(program, shader);
@@ -30,8 +40,8 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     console.warn(gl.getProgramInfoLog(program));
     gl.deleteProgram(program);
-    return;
-  };
+    return false;
+  }
 
   gl.useProgram(program);
   const time = gl.getUniformLocation(program, "time");
@@ -39,9 +49,81 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   const reveal = gl.getUniformLocation(program, "reveal");
   const started = performance.now();
   const duration = 2000;
+  const lens = canvas.parentElement!;
+  const fallback = lens.querySelector<HTMLElement>(".fallback")!;
+  const events = new AbortController();
+  const options = { signal: events.signal };
   let frame = 0;
+  let quality = 1;
+  let previous = 0;
+  let elapsed = 0;
+  let frames = 0;
+  let slowWindows = 0;
+
+  const resetMonitor = () => {
+    previous = elapsed = frames = slowWindows = 0;
+  };
+
+  // Measure sustained visible frame cadence, discounting isolated long stalls.
+  const struggling = (now: number) => {
+    if (now - started < duration || document.hidden || !motion.matches) return false;
+    if (previous) {
+      elapsed += Math.min(now - previous, 150);
+      frames++;
+    }
+    previous = now;
+    if (elapsed < performanceBudget.windowMs) return false;
+
+    const fps = frames * 1000 / elapsed;
+    slowWindows = fps < performanceBudget.minFps ? slowWindows + 1 : 0;
+    frames = elapsed = 0;
+    return slowWindows >= performanceBudget.slowWindows;
+  };
+
+  const switchToCSS = async () => {
+    events.abort();
+    cancelAnimationFrame(frame);
+    lens.dataset.renderer = "css";
+    if (motion.matches && !gl.isContextLost()) {
+      // Keep the last composited frame while the matching CSS silhouette takes over.
+      const timing = { duration: 1200, easing: "ease-in-out" };
+      // Compensate for the starting rotation and compression of the CSS rim.
+      const aligned = "rotate(4deg) scaleY(1.07)";
+      const incoming = fallback.animate([
+        { opacity: 0, transform: aligned },
+        { opacity: .5, transform: aligned, offset: .5 },
+        { opacity: 1, transform: "none" },
+      ], timing);
+      const outgoing = canvas.animate([{ opacity: 1 }, { opacity: 0 }], { ...timing, fill: "forwards" });
+      await Promise.allSettled([incoming.finished, outgoing.finished]);
+    }
+    canvas.hidden = true;
+    if (!gl.isContextLost()) {
+      gl.deleteProgram(program);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    }
+  };
+
+  const sizeBuffer = () => {
+    const width = Math.max(1, Math.round(Math.min(2048, canvas.clientWidth * devicePixelRatio) * quality));
+    const height = Math.max(1, Math.round(width * canvas.clientHeight / Math.max(1, canvas.clientWidth)));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    gl.viewport(0, 0, width, height);
+  };
 
   const draw = (now: number) => {
+    if (struggling(now)) {
+      if (quality < 1) {
+        void switchToCSS();
+        return;
+      }
+      quality = performanceBudget.reducedScale;
+      resetMonitor();
+      sizeBuffer();
+    }
     gl.uniform1f(reveal, motion.matches ? Math.min(1, (now - started) / duration) : 1);
     gl.uniform1f(time, motion.matches ? now / 1000 : 0);
     gl.uniform2f(tilt, motion.matches ? pointer.x : 0, motion.matches ? pointer.y : 0);
@@ -51,24 +133,17 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
 
   const resize = () => {
     cancelAnimationFrame(frame);
-    const width = Math.min(2048, Math.round(canvas.clientWidth * devicePixelRatio));
-    canvas.width = width;
-    canvas.height = Math.round(width * canvas.clientHeight / canvas.clientWidth);
-    gl.viewport(0, 0, width, canvas.height);
+    resetMonitor();
+    sizeBuffer();
     draw(performance.now());
   };
 
-  const events = new AbortController();
-  const options = { signal: events.signal };
   motion.addEventListener("change", resize, options);
   window.addEventListener("resize", resize, options);
-  canvas.addEventListener("webglcontextlost", (event) => {
-    event.preventDefault();
-    cancelAnimationFrame(frame);
-    events.abort();
-    canvas.hidden = true;
-    canvas.addEventListener("webglcontextrestored", () => startGlass(canvas, motion, pointer), { once: true });
-  }, options);
+  document.addEventListener("visibilitychange", resetMonitor, options);
+  canvas.addEventListener("webglcontextlost", switchToCSS, options);
   canvas.hidden = false;
+  lens.dataset.renderer = "webgl";
   resize();
+  return true;
 }

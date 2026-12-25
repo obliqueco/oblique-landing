@@ -1,8 +1,10 @@
 <header class="intro">
   <div class="effects" aria-hidden="true">
     <div class="lens">
-      <div class="rim"></div>
-      <div class="reflection"></div>
+      <div class="fallback">
+        <div class="rim"></div>
+        <div class="reflection"></div>
+      </div>
       <canvas hidden></canvas>
     </div>
   </div>
@@ -47,8 +49,11 @@
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   const tilt = { x: 0, y: 0 };
   const canvas = lens?.querySelector("canvas");
-  if (canvas && new URLSearchParams(location.search).get("lens") !== "css") {
-    startGlass(canvas, motion, tilt);
+  if (lens && canvas) {
+    const useCSS = new URLSearchParams(location.search).get("lens") === "css";
+    if (useCSS || !startGlass(canvas, motion, tilt)) {
+      lens.dataset.renderer = "css";
+    }
   }
 
   if (lens) {
@@ -147,7 +152,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .lens {
+    .lens[data-renderer] {
       animation: reveal-glass 1.56s cubic-bezier(.22,.68,.2,1) backwards;
     }
   }
@@ -172,8 +177,22 @@
     height: 130%;
   }
 
-  .lens:has(canvas:not([hidden])) :is(.rim, .reflection) {
-    display: none;
+  .fallback {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+
+  .lens[data-renderer="css"] .fallback {
+    visibility: visible;
+  }
+
+  @media (scripting: none) {
+    .fallback { visibility: visible; }
+  }
+
+  .lens:not([data-renderer="css"]) .fallback > div {
+    animation-play-state: paused;
   }
 
   .rim, .reflection {
