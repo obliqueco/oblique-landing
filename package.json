@@ -1,6 +1,7 @@
 {
   "name": "oblique-landing",
   "version": "1.0.0",
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
