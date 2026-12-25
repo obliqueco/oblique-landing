@@ -1,15 +1,11 @@
 ---
 import { Image } from "astro:assets";
 import browser from "../assets/elaris/browser.png";
-import logo from "../assets/elaris/logo.svg?url";
 ---
 <section class="elaris" id="elaris" aria-labelledby="elaris-title">
   <div class="copy">
     <div>
-      <h2 class="name" id="elaris-title">
-        <img src={logo} alt="" width="28" height="28">
-        Elaris
-      </h2>
+      <h2 class="name" id="elaris-title">Elaris</h2>
       <p>An independent, open-source browser for macOS and Linux.</p>
     </div>
     <a href="https://www.elarisbrowser.com/">Explore Elaris <span aria-hidden="true">↗</span></a>
@@ -49,10 +45,7 @@ import logo from "../assets/elaris/logo.svg?url";
   }
 
   .name {
-    display: flex;
-    align-items: center;
-    gap: .625rem;
-    margin: 0 0 .5rem;
+    margin: 0 0 .25rem;
     color: var(--foreground-strong);
     font-size: var(--wordmark-size);
     font-weight: 400;
