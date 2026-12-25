@@ -9,7 +9,9 @@ uniform vec2 tilt;
 float panel(vec3 ray, vec3 axis, float width) {
   vec3 across = normalize(vec3(-axis.y, axis.x, 0.));
   vec2 q = vec2(dot(ray, across), dot(ray, cross(axis, across)));
-  q /= max(.01, dot(ray, axis));
+  float facing = dot(ray, axis);
+  if (facing <= 0.) return 0.;
+  q /= max(.01, facing);
   float along = q.x / width;
   float falloff = exp(-along * along);
   return falloff * (.32 * exp(-4. * q.y*q.y)
@@ -28,15 +30,9 @@ float fresnel(float cosine) {
   return .04 + .96 * pow(clamp(1.-cosine,0.,1.),5.);
 }
 
-void main() {
-  vec2 p = uv;
-  p.y += .055 * p.x * cos(.22*time);
+vec3 traceGlass(vec2 p) {
   float d = 1.-dot(p,p);
-  float aa = fwidth(d);
-  if (d < -aa) {
-    color = vec4(0.);
-    return;
-  }
+  if (d <= 0.) return vec3(0.);
 
   // Intersect in unit sphere space and evaluate normals in physical space.
   vec3 scale = vec3(1./1.95,1.,1./.34);
@@ -62,6 +58,30 @@ void main() {
     ray = reflect(ray,normal);
   }
   light *= 5.;
-  vec3 rgb = pow(light/(1.+light),vec3(.55)) * smoothstep(0.,2.*aa,d);
+  return pow(light/(1.+light),vec3(.55));
+}
+
+void main() {
+  vec2 p = uv;
+  p.y += .055 * p.x * cos(.22*time);
+  float d = 1.-dot(p,p);
+  vec2 slope = vec2(dFdx(d),dFdy(d));
+  float pixel = length(slope);
+  vec2 dx = dFdx(p);
+  vec2 dy = dFdy(p);
+
+  // Average across the rim where a pixel spans many reflection angles.
+  vec3 rgb = vec3(0.);
+  if (d > -pixel && d < .15) {
+    vec2 direction = (dx * slope.x + dy * slope.y) / pixel;
+    int samples = d < .025 ? 12 : 4;
+    for (int i=0; i<samples; i++) {
+      float offset = (float(i)+.5)/float(samples)-.5;
+      rgb += traceGlass(p + direction * offset);
+    }
+    rgb /= float(samples);
+  } else if (d > 0.) {
+    rgb = traceGlass(p);
+  }
   color = vec4(rgb,max(rgb.r,max(rgb.g,rgb.b)));
 }
