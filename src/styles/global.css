@@ -4,11 +4,12 @@
   color-scheme: dark;
   --background: #101010;
   --foreground: #aaa;
-  --foreground-muted: #808080;
+  --foreground-muted: #929292;
   --body-font: "Instrument Sans Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --body-size: 0.8125rem;
+  --wordmark-size: 1.25rem;
   --tracking: -0.01em;
-  --page-inset: 1.5rem;
+  --page-inset: clamp(1.5rem, 2.25vw, 2rem);
   --link-padding: 0.5rem;
 }
 
