@@ -1,14 +1,17 @@
-<header class="intro">
+<header class="intro" id="top">
   <div class="effects" aria-hidden="true">
-    <div class="lens">
-      <div class="fallback">
-        <div class="rim"></div>
-        <div class="reflection"></div>
+    <div class="orbit">
+      <div class="lens">
+        <div class="fallback">
+          <div class="rim"></div>
+          <div class="reflection"></div>
+        </div>
+        <canvas hidden></canvas>
       </div>
-      <canvas hidden></canvas>
     </div>
   </div>
   <h1 class="wordmark">Oblique</h1>
+  <a class="explore" href="#elaris">Projects <span aria-hidden="true">↓</span></a>
 </header>
 
 <div class="grain" aria-hidden="true"></div>
@@ -119,7 +122,6 @@
 <style>
   .intro {
     position: relative;
-    isolation: isolate;
     display: grid;
     place-items: center;
     min-height: 100vh;
@@ -132,9 +134,53 @@
     z-index: -1;
     overflow: clip;
     pointer-events: none;
+  }
+
+  .orbit {
+    position: absolute;
+    inset: 0;
     grid-template-columns: minmax(0, 1fr);
     display: grid;
     place-items: center;
+  }
+
+  .explore {
+    position: absolute;
+    bottom: var(--page-inset);
+    color: var(--foreground-muted);
+    text-decoration: none;
+    padding: var(--link-padding);
+    letter-spacing: var(--tracking);
+  }
+
+  .explore span { margin-left: .35em; }
+  .explore:hover { color: var(--foreground); }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .effects { position: fixed; }
+
+      .orbit {
+        --first: translate(25%, 0) rotate(78deg) scale(.91);
+        --second: translate(-27%, 0) rotate(174deg) scale(.96);
+        animation: orbit linear both;
+        --timeline: scroll(root);
+        animation-timeline: var(--timeline);
+      }
+
+      @media (max-aspect-ratio: 1/1) {
+        .orbit {
+          --first: translate(0, -20%) rotate(76deg) scale(.72);
+          --second: translate(0, -20%) rotate(206deg) scale(.67);
+        }
+      }
+    }
+  }
+
+  @keyframes orbit {
+    0% { transform: none; }
+    43%, 55% { transform: var(--first); }
+    94%, 100% { transform: var(--second); }
   }
 
   .grain {
