@@ -38,7 +38,7 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   const tilt = gl.getUniformLocation(program, "tilt");
   const reveal = gl.getUniformLocation(program, "reveal");
   const started = performance.now();
-  const duration = 2300;
+  const duration = 2000;
   let frame = 0;
 
   const draw = (now: number) => {
