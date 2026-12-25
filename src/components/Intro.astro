@@ -1,4 +1,4 @@
-<header class="intro" id="top">
+<header class="intro">
   <div class="effects" aria-hidden="true">
     <div class="lens">
       <div class="fallback">
@@ -9,7 +9,6 @@
     </div>
   </div>
   <h1 class="wordmark">Oblique</h1>
-  <a class="explore" href="#elaris">Projects <span aria-hidden="true">↓</span></a>
 </header>
 
 <div class="grain" aria-hidden="true"></div>
@@ -120,6 +119,7 @@
 <style>
   .intro {
     position: relative;
+    isolation: isolate;
     display: grid;
     place-items: center;
     min-height: 100vh;
@@ -136,18 +136,6 @@
     display: grid;
     place-items: center;
   }
-
-  .explore {
-    position: absolute;
-    bottom: var(--page-inset);
-    color: var(--foreground-muted);
-    text-decoration: none;
-    padding: var(--link-padding);
-    letter-spacing: var(--tracking);
-  }
-
-  .explore span { margin-left: .35em; }
-  .explore:hover { color: var(--foreground); }
 
   .grain {
     position: fixed;
