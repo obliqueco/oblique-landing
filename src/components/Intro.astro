@@ -1,7 +1,34 @@
 <header class="intro">
-  <div class="effects" aria-hidden="true"></div>
+  <div class="effects" aria-hidden="true">
+    <div class="lens">
+      <div class="rim"></div>
+      <div class="reflection"></div>
+    </div>
+    <svg width="100%" height="100%">
+      <filter id="grain">
+        <feTurbulence type="fractalNoise" baseFrequency=".85" stitchTiles="stitch" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#grain)" />
+    </svg>
+  </div>
   <h1 class="wordmark">Oblique Co.</h1>
 </header>
+
+<script>
+  const lens = document.querySelector<HTMLElement>(".lens");
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+
+  document.addEventListener("pointermove", (event) => {
+    if (!lens || !motion.matches || event.pointerType === "touch") return;
+    const x = event.clientX / innerWidth - 0.5;
+    const y = event.clientY / innerHeight - 0.5;
+    lens.style.transform = `translate(${x * 10}%, ${y * 14}%) rotate(${x * 18}deg) scaleY(${1 + y * 0.3})`;
+  });
+
+  document.documentElement.addEventListener("pointerleave", () => {
+    lens?.style.removeProperty("transform");
+  });
+</script>
 
 <style>
   .intro {
@@ -19,6 +46,64 @@
     z-index: -1;
     overflow: clip;
     pointer-events: none;
+    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    place-items: center;
+  }
+
+  svg {
+    position: absolute;
+    opacity: 0.065;
+  }
+
+  .lens {
+    width: min(78vw, 112vh);
+    aspect-ratio: 1.95;
+    rotate: -29deg;
+    transition: transform 1.4s cubic-bezier(.18,.7,.2,1);
+  }
+
+  .rim, .reflection {
+    position: absolute;
+    inset: -18%;
+    background: radial-gradient(ellipse closest-side,
+      transparent 46%, #39466d20 57%, #879dd54a 67%,
+      #b5caff80 71%, #fff 73.3%, #ffcd9e 73.55%,
+      #d4694544 74%, #657aff16 76%, transparent 85%);
+    mask-image: conic-gradient(from 12deg,
+      transparent, #000 17%, transparent 32%,
+      #0002 45%, #000 62%, transparent 81%);
+    animation: drift 13s ease-in-out infinite alternate;
+  }
+
+  .reflection {
+    rotate: 6deg;
+    scale: .99 .92;
+    background: radial-gradient(ellipse closest-side,
+      transparent 64%, #3558ff33 69%, #82afff 72%,
+      #fff 72.5%, #f7ba8588 73%, #d2936926 76%, transparent 88%);
+    mask-image: conic-gradient(from 16deg,
+      transparent, #0009 9%, transparent 23%,
+      transparent 42%, #000a 58%, transparent 66%);
+    animation-direction: alternate-reverse;
+    mix-blend-mode: screen;
+  }
+
+  @keyframes drift {
+    from { transform: rotate(-4deg) scaleY(.93); }
+    to { transform: rotate(5deg) scaleY(1.06); }
+  }
+
+  @media (orientation: portrait) {
+    .lens {
+      width: min(119vw, 80vh);
+      rotate: -58deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lens { transform: none !important; transition: none; }
+    .rim, .reflection { animation: none; }
   }
 
   .wordmark {
