@@ -5,46 +5,63 @@ out vec4 color;
 uniform float time;
 uniform vec2 tilt;
 
-float bell(float x) {
-  return exp(-x*x);
+// Studio lights in direction space, with a bright strip inside a broad diffuser.
+float panel(vec3 ray, vec3 axis, float width) {
+  vec3 across = normalize(vec3(-axis.y, axis.x, 0.));
+  vec2 q = vec2(dot(ray, across), dot(ray, cross(axis, across)));
+  q /= max(.01, dot(ray, axis));
+  float along = q.x / width;
+  float falloff = exp(-along * along);
+  return falloff * (.32 * exp(-4. * q.y*q.y)
+    + 2.4 * (1.-smoothstep(.0, .14, abs(q.y))) * falloff);
+}
+
+vec3 studio(vec3 ray) {
+  float angle = .12 * sin(time * .26) + tilt.x * .45;
+  ray.xy = mat2(cos(angle),sin(angle),-sin(angle),cos(angle)) * ray.xy;
+  ray.yz = mat2(cos(tilt.y*.5),sin(tilt.y*.5),-sin(tilt.y*.5),cos(tilt.y*.5)) * ray.yz;
+  return vec3(1.,.88,.75) * panel(ray, normalize(vec3(.95,.63,-.25)), .84)
+    + vec3(.64,.79,1.) * panel(ray, normalize(vec3(-.66,-.87,-.51)), 1.1);
+}
+
+float fresnel(float cosine) {
+  return .04 + .96 * pow(clamp(1.-cosine,0.,1.),5.);
 }
 
 void main() {
-  float wave = sin(time * .24);
   vec2 p = uv;
-  p.y = p.y * (1. - .045 * wave) + p.x * .07 * cos(time * .24);
-  float r = length(p);
-  vec2 dir = p / max(.001, r);
-  float aa = max(fwidth(r), .001);
-  float d = 1. - r;
+  p.y += .055 * p.x * cos(.22*time);
+  float d = 1.-dot(p,p);
+  float aa = fwidth(d);
+  if (d < -aa) {
+    color = vec4(0.);
+    return;
+  }
 
-  // Orthographic view of a flattened glass ellipsoid.
-  vec3 n = normalize(vec3(p * vec2(.24,.42), sqrt(max(0., 1.-r*r))));
-  vec3 ray = vec3(0.,0.,-1.);
-  vec3 reflected = reflect(ray,n);
-  vec3 transmitted = refract(ray,n,1./1.51);
-  float fresnel = .04 + .96 * pow(1.-n.z,5.);
-  float angle = .53 + tilt.x * .52 + .13 * sin(time * .32);
-  vec2 light = vec2(cos(angle),sin(angle));
-  float exposure = pow(abs(dot(dir,light)), 3.5);
-  float inside = smoothstep(-aa,aa,d);
+  // Intersect in unit sphere space and evaluate normals in physical space.
+  vec3 scale = vec3(1./1.95,1.,1./.34);
+  vec3 hit = vec3(p,sqrt(max(0.,d)));
+  vec3 normal = normalize(hit * scale);
+  vec3 eye = vec3(0.,0.,-1.);
+  float front = fresnel(normal.z);
+  vec3 light = front * studio(reflect(eye,normal));
+  vec3 ray = refract(eye,normal,1./1.51);
+  vec3 throughput = vec3(1.-front);
 
-  vec3 ice = vec3(.53,.68,1.);
-  vec3 amber = vec3(1.,.52,.23);
-  float softbox = pow(abs(dot(reflected.xy,light)),4.);
-  vec3 glow = ice * (.24 * softbox + .35 * fresnel) * inside;
-  glow += vec3(.93,.95,1.) * .68 * exp(-abs(d)*31.);
-  glow += amber * (.39 * bell((d+.004)/(.005+aa)) + .13 * bell((d+.012)/.032));
-  glow += ice * .075 * bell(d/.13);
-
-  // The rear bevel shifts relative to the front as the glass tilts.
-  vec2 back = p + transmitted.xy * .11;
-  back.y += (.17 + tilt.y*.19 + wave*.09) * back.x;
-  float edge = length(back) - .91;
-  vec3 caustic = ice * (.32 * bell((edge+.018)/.035) + .13 * bell(edge/.095));
-  caustic += vec3(.65,.83,1.) * .53 * bell(edge/(.005+aa));
-  caustic += amber * .28 * bell((edge-.009)/.013);
-  glow += caustic * smoothstep(.0,.045,d);
-  glow *= exposure;
-  color = vec4(glow, max(glow.r,max(glow.g,glow.b)));
+  // Follow the transmitted ray to the rear surface and two internal reflections.
+  for (int i=0; i<3; i++) {
+    vec3 stepDir = ray * scale;
+    float distanceToExit = -2.*dot(hit,stepDir)/dot(stepDir,stepDir);
+    hit += stepDir * distanceToExit;
+    normal = -normalize(hit * scale);
+    vec3 outgoing = refract(ray,normal,1.51);
+    float f = fresnel(-dot(outgoing,normal));
+    throughput *= exp(-distanceToExit * vec3(.12,.07,.04));
+    if (f < 1.) light += throughput * (1.-f) * studio(outgoing);
+    throughput *= f;
+    ray = reflect(ray,normal);
+  }
+  light *= 5.;
+  vec3 rgb = pow(light/(1.+light),vec3(.55)) * smoothstep(0.,2.*aa,d);
+  color = vec4(rgb,max(rgb.r,max(rgb.g,rgb.b)));
 }
