@@ -2,7 +2,7 @@
 
 ## Project Structure
 
-This repository contains the Oblique Co. landing page, built with Astro.
+This repository contains the Oblique landing page, built with Astro.
 
 - `src/pages/index.astro` defines the home route (`/`), sets the document metadata, and imports the global stylesheet and `Intro` component.
 - `src/components/Intro.astro` renders the wordmark and decorative effects layer. Keep component-specific styles in its scoped `<style>` block.

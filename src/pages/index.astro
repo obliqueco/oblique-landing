@@ -4,9 +4,9 @@ import Footer from "../components/Footer.astro";
 import Intro from "../components/Intro.astro";
 import "../styles/global.css";
 
-const name = "Oblique Co.";
+const name = "Oblique";
 const title = `${name} | Open Source Software & Elaris Browser`;
-const description = "Oblique Co. builds open-source software and develops Elaris Browser.";
+const description = "Oblique builds open-source software and develops Elaris Browser.";
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const organizationId = new URL("#organization", canonical).href;
 const website = {
@@ -29,7 +29,7 @@ const website = {
   },
 };
 const image = new URL("/og.png", Astro.site);
-const imageAlt = "Oblique Co. surrounded by a tilted glass lens on a dark background.";
+const imageAlt = "Oblique surrounded by a tilted glass lens on a dark background.";
 ---
 <!doctype html>
 <html lang="en">
