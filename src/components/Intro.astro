@@ -47,10 +47,12 @@
     if (!lens || !motion.matches || event.pointerType === "touch") return;
     const x = event.clientX / innerWidth - 0.5;
     const y = event.clientY / innerHeight - 0.5;
+    lens.style.setProperty("--tilt", `${x * 5 - y * 3}deg`);
     lens.style.transform = `translate(${x * 10}%, ${y * 14}%) rotate(${x * 18}deg) scaleY(${1 + y * 0.3})`;
   });
 
   document.documentElement.addEventListener("pointerleave", () => {
+    lens?.style.removeProperty("--tilt");
     lens?.style.removeProperty("transform");
   });
 </script>
@@ -88,28 +90,45 @@
     width: min(78vw, 112vh);
     aspect-ratio: 1.95;
     rotate: -29deg;
-    transition: transform 1.4s cubic-bezier(.18,.7,.2,1);
+    --settle: 1.4s cubic-bezier(.18,.7,.2,1);
+    transition: transform var(--settle);
   }
 
   .rim, .reflection {
     position: absolute;
     inset: -18%;
     background: radial-gradient(ellipse closest-side,
-      transparent 46%, #39466d20 57%, #879dd54a 67%,
-      #b5caff80 71%, #fff 73.3%, #ffcd9e 73.55%,
-      #d4694544 74%, #657aff16 76%, transparent 85%);
+      transparent 40%, #39466d18 56%, #879dd540 67%,
+      #b5caff68 71%, #edf4ffc0 73%, #fff 73.32%,
+      #ffe7bf 73.48%, #ffac7380 73.72%, #d4694530 74.4%,
+      #657aff12 77%, transparent 86%);
     mask-image: conic-gradient(from 12deg,
       transparent, #000 17%, transparent 32%,
       #0002 45%, #000 62%, transparent 81%);
     animation: drift 13s ease-in-out infinite alternate;
   }
 
+  /* Concentrate reflected light along short sections of the bevel. */
+  .rim::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse closest-side,
+      transparent 64%, #daeaff38 70%, #fff9 72.8%,
+      #fff 73.4%, #ffb67855 74%, transparent 78%);
+    mask-image: conic-gradient(from 12deg,
+      transparent 8%, #000 13%, transparent 18%,
+      transparent 55%, #000b 60%, transparent 68%);
+  }
+
   .reflection {
-    rotate: 6deg;
+    rotate: calc(6deg + var(--tilt, 0deg));
+    transition: rotate var(--settle);
     scale: .99 .92;
     background: radial-gradient(ellipse closest-side,
-      transparent 64%, #3558ff33 69%, #82afff 72%,
-      #fff 72.5%, #f7ba8588 73%, #d2936926 76%, transparent 88%);
+      transparent 58%, #3558ff22 68%, #679aff88 71%,
+      #a0cdff 72.25%, #fff 72.5%, #f7ba8577 72.9%,
+      #d2936926 76%, transparent 84%);
     mask-image: conic-gradient(from 16deg,
       transparent, #0009 9%, transparent 23%,
       transparent 42%, #000a 58%, transparent 66%);
@@ -130,8 +149,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .lens { transform: none !important; transition: none; }
-    .rim, .reflection { animation: none; }
+    .lens { --tilt: 0deg !important; transform: none !important; transition: none; }
+    .rim, .reflection { animation: none; transition: none; }
   }
 
   .wordmark {
