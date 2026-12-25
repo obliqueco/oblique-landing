@@ -1,8 +1,10 @@
+@import "allo-font";
+
 :root {
   color-scheme: dark;
   --background: #101010;
   --foreground: #aaa;
-  --body-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --body-font: "Allo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --body-size: 0.8125rem;
   --tracking: -0.025em;
 }
