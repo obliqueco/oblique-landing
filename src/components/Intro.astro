@@ -217,26 +217,6 @@
   .wordmark {
     margin: 0;
     font: inherit;
-    letter-spacing: calc(var(--tracking) - 0.01em);
-  }
-
-  @media (forced-colors: none) {
-    .wordmark {
-      color: #92979e;
-      text-shadow:
-        0 -0.5px 0 #000,
-        0 0.5px 0 #e4ecf5cc;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .wordmark {
-      animation: focus-in 1.25s cubic-bezier(.22,.61,.36,1);
-    }
-  }
-
-  @keyframes focus-in {
-    from { opacity: 0.15; filter: blur(5px); }
-    to { opacity: 1; filter: blur(0); }
+    letter-spacing: var(--tracking);
   }
 </style>
