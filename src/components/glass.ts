@@ -1,6 +1,8 @@
 import fragment from "./glass.frag?raw";
 
 const performanceBudget = {
+  idleFps: 24,
+  idleDelayMs: 1800,
   minFps: 27,
   windowMs: 1500,
   slowWindows: 2,
@@ -48,6 +50,10 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   const tilt = gl.getUniformLocation(program, "tilt");
   const reveal = gl.getUniformLocation(program, "reveal");
   const started = performance.now();
+  let hiddenSince = document.hidden ? started : 0;
+  let pausedMs = 0;
+  let activeUntil = started;
+  let nextIdleFrame = 0;
   const duration = 2000;
   const lens = canvas.parentElement!;
   const fallback = lens.querySelector<HTMLElement>(".fallback")!;
@@ -66,7 +72,7 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
 
   // Measure sustained visible frame cadence, discounting isolated long stalls.
   const struggling = (now: number) => {
-    if (now - started < duration || document.hidden || !motion.matches) return false;
+    if (now - pausedMs - started < duration || !motion.matches) return false;
     if (previous) {
       elapsed += Math.min(now - previous, 150);
       frames++;
@@ -115,6 +121,8 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   };
 
   const draw = (now: number) => {
+    if (document.hidden) return;
+    // Measure browser frames before intentionally skipping idle GPU work.
     if (struggling(now)) {
       if (quality < 1) {
         void switchToCSS();
@@ -123,24 +131,50 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
       quality = performanceBudget.reducedScale;
       resetMonitor();
       sizeBuffer();
+      nextIdleFrame = 0;
     }
-    gl.uniform1f(reveal, motion.matches ? Math.min(1, (now - started) / duration) : 1);
-    gl.uniform1f(time, motion.matches ? now / 1000 : 0);
+
+    const clock = now - pausedMs;
+    const progress = Math.min(1, (clock - started) / duration);
+    if (motion.matches) {
+      frame = requestAnimationFrame(draw);
+      if (progress === 1 && now >= activeUntil) {
+        if (now < nextIdleFrame) return;
+        const interval = 1000 / performanceBudget.idleFps;
+        // Keep a steady cadence across different display refresh rates.
+        nextIdleFrame = (now - nextIdleFrame >= interval ? now : nextIdleFrame) + interval;
+      }
+    }
+
+    gl.uniform1f(reveal, motion.matches ? progress : 1);
+    gl.uniform1f(time, motion.matches ? clock / 1000 : 0);
     gl.uniform2f(tilt, motion.matches ? pointer.x : 0, motion.matches ? pointer.y : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (motion.matches) frame = requestAnimationFrame(draw);
   };
 
   const resize = () => {
     cancelAnimationFrame(frame);
     resetMonitor();
+    if (document.hidden) return;
+    nextIdleFrame = 0;
     sizeBuffer();
     draw(performance.now());
   };
 
   motion.addEventListener("change", resize, options);
   window.addEventListener("resize", resize, options);
-  document.addEventListener("visibilitychange", resetMonitor, options);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      hiddenSince = performance.now();
+      cancelAnimationFrame(frame);
+      return;
+    }
+    pausedMs += performance.now() - hiddenSince;
+    resize();
+  }, options);
+  document.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "touch") activeUntil = performance.now() + performanceBudget.idleDelayMs;
+  }, options);
   canvas.addEventListener("webglcontextlost", switchToCSS, options);
   canvas.hidden = false;
   lens.dataset.renderer = "webgl";
