@@ -30,17 +30,18 @@ const projects = [
 <style>
   section {
     display: grid;
-    align-items: center;
-    min-height: 100vh;
-    min-height: 100dvh;
+    place-items: center;
+    text-align: center;
+    min-height: 50vh;
+    min-height: 50dvh;
     padding-inline: max(var(--page-inset), 12vw);
     letter-spacing: var(--tracking);
   }
 
-  #studio { justify-items: end; }
+  #studio { padding-bottom: 4rem; }
 
   .copy {
-    width: min(32vw, 19rem);
+    width: min(100%, 19rem);
     padding-block: min(5rem, 7vh);
   }
 
@@ -54,7 +55,7 @@ const projects = [
   }
 
   p {
-    margin: 1.25rem 0;
+    margin: 1.25rem auto;
     max-width: 34ch;
     text-wrap: pretty;
     line-height: 1.6;
@@ -70,38 +71,19 @@ const projects = [
 
   a:hover { text-decoration: underline; text-underline-offset: .3em; }
 
-  @media (max-aspect-ratio: 1/1) {
-    section, #studio {
-      justify-items: center;
-      text-align: center;
-    }
-    .copy { width: min(100%, 19rem); }
-    p { margin-inline: auto; }
-  }
-
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      section {
-        view-timeline-name: --project;
-      }
-
-      .copy {
+      .copy:not(:focus-within) {
+        --timeline: view();
         animation: appear linear both;
-        --timeline: --project;
         animation-timeline: var(--timeline);
-      }
-
-      .copy:focus-within { animation: none; }
-
-      @media (max-aspect-ratio: 1/1) {
-        .copy { translate: 0 min(18dvh, 11rem); }
+        animation-range: entry 0% entry 90%;
       }
     }
   }
 
   @keyframes appear {
-    0%, 19% { opacity: 0; transform: translateY(2rem); }
-    40%, 54% { opacity: 1; transform: none; }
-    69%, 100% { opacity: 0; transform: translateY(-2rem); }
+    from { opacity: 0; transform: translateY(1rem); }
+    to { opacity: 1; transform: none; }
   }
 </style>

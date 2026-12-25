@@ -54,7 +54,8 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   const tilt = gl.getUniformLocation(program, "tilt");
   const reveal = gl.getUniformLocation(program, "reveal");
   const started = performance.now();
-  let hiddenSince = document.hidden ? started : 0;
+  let hiddenSince = document.hidden ? started : null;
+  let inView = true;
   let pausedMs = 0;
   let activeUntil = started;
   let nextIdleFrame = 0;
@@ -125,7 +126,7 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   };
 
   const draw = (now: number) => {
-    if (document.hidden) return;
+    if (hiddenSince !== null) return;
     // Measure browser frames before intentionally skipping idle GPU work.
     if (struggling(now)) {
       if (quality < 1) {
@@ -159,7 +160,7 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   const resize = () => {
     cancelAnimationFrame(frame);
     resetMonitor();
-    if (document.hidden) return;
+    if (hiddenSince !== null) return;
     nextIdleFrame = 0;
     sizeBuffer();
     draw(performance.now());
@@ -167,15 +168,23 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
 
   motion.addEventListener("change", resize, options);
   window.addEventListener("resize", resize, options);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      hiddenSince = performance.now();
+  const updateVisibility = () => {
+    if (document.hidden || !inView) {
+      hiddenSince ??= performance.now();
       cancelAnimationFrame(frame);
-      return;
+    } else if (hiddenSince !== null) {
+      pausedMs += performance.now() - hiddenSince;
+      hiddenSince = null;
+      resize();
     }
-    pausedMs += performance.now() - hiddenSince;
-    resize();
-  }, options);
+  };
+  document.addEventListener("visibilitychange", updateVisibility, options);
+  const observer = new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= 0.001;
+    updateVisibility();
+  }, { threshold: 0.001 });
+  observer.observe(lens.parentElement!);
+  events.signal.addEventListener("abort", () => observer.disconnect());
   document.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "touch") activeUntil = performance.now() + performanceBudget.idleDelayMs;
   }, options);
