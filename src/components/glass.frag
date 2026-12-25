@@ -3,6 +3,7 @@ precision highp float;
 in vec2 uv;
 out vec4 color;
 uniform float time;
+uniform float reveal;
 uniform vec2 tilt;
 
 // Studio lights in direction space, with a bright strip inside a broad diffuser.
@@ -61,6 +62,28 @@ vec3 traceGlass(vec2 p) {
   return pow(light/(1.+light),vec3(.55));
 }
 
+// Split a glint at the lower bevel and let the two paths meet at the top.
+vec3 illuminate(vec3 glass, vec2 p, float d, float pixel) {
+  vec2 dir = p / max(.001, length(p));
+  vec2 origin = vec2(-.8, -.6);
+  float arc = acos(clamp(dot(dir,origin), -1., 1.)) / 3.141593;
+  float side = dot(dir,vec2(.6,-.8));
+  float front = smoothstep(0., .88, reveal);
+  float gap = front - arc - .08 * side;
+  float body = smoothstep(-.06, .32, gap - .12 * max(d,0.));
+  glass *= mix(body, 1., smoothstep(.72, 1., reveal));
+
+  float radius = abs(d) / max(pixel, .0001);
+  float line = exp(-radius * radius * .56);
+  float bloom = exp(-abs(d) * 26.);
+  float spark = exp(-gap * gap * 390.);
+  float trail = exp(-abs(gap) * 7.) * smoothstep(-.06, .01, gap);
+  vec3 tint = mix(vec3(.54,.74,1.), vec3(1.,.8,.57), .5 + .5 * side);
+  float fade = smoothstep(0., .12, reveal) * (1. - smoothstep(.72,1.,reveal));
+  return glass + fade * (tint * trail * (.64 * line + .13 * bloom)
+    + spark * (.56 * line + .26 * bloom));
+}
+
 void main() {
   vec2 p = uv;
   p.y += .055 * p.x * cos(.22*time);
@@ -83,5 +106,6 @@ void main() {
   } else if (d > 0.) {
     rgb = traceGlass(p);
   }
+  if (reveal < 1.) rgb = illuminate(rgb, p, d, pixel);
   color = vec4(rgb,max(rgb.r,max(rgb.g,rgb.b)));
 }

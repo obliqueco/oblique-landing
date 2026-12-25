@@ -36,9 +36,13 @@ export function startGlass(canvas: HTMLCanvasElement, motion: MediaQueryList, po
   gl.useProgram(program);
   const time = gl.getUniformLocation(program, "time");
   const tilt = gl.getUniformLocation(program, "tilt");
+  const reveal = gl.getUniformLocation(program, "reveal");
+  const started = performance.now();
+  const duration = 2300;
   let frame = 0;
 
   const draw = (now: number) => {
+    gl.uniform1f(reveal, motion.matches ? Math.min(1, (now - started) / duration) : 1);
     gl.uniform1f(time, motion.matches ? now / 1000 : 0);
     gl.uniform2f(tilt, motion.matches ? pointer.x : 0, motion.matches ? pointer.y : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
