@@ -3,6 +3,7 @@
     <div class="lens">
       <div class="rim"></div>
       <div class="reflection"></div>
+      <canvas hidden></canvas>
     </div>
   </div>
   <h1 class="wordmark">Oblique Co.</h1>
@@ -11,6 +12,8 @@
 <div class="grain" aria-hidden="true"></div>
 
 <script>
+  import { startGlass } from "./glass";
+
   function setupGrain(layer: HTMLElement) {
     const tile = document.createElement("canvas");
     tile.width = tile.height = 256;
@@ -42,6 +45,10 @@
 
   const lens = document.querySelector<HTMLElement>(".lens");
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  const canvas = lens?.querySelector("canvas");
+  if (canvas && new URLSearchParams(location.search).get("lens") !== "css") {
+    startGlass(canvas, motion);
+  }
 
   document.addEventListener("pointermove", (event) => {
     if (!lens || !motion.matches || event.pointerType === "touch") return;
@@ -92,6 +99,17 @@
     rotate: -29deg;
     --settle: 1.4s cubic-bezier(.18,.7,.2,1);
     transition: transform var(--settle);
+  }
+
+  canvas {
+    position: absolute;
+    inset: -15%;
+    width: 130%;
+    height: 130%;
+  }
+
+  .lens:has(canvas:not([hidden])) :is(.rim, .reflection) {
+    display: none;
   }
 
   .rim, .reflection {
